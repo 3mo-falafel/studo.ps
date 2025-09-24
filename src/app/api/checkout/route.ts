@@ -6,7 +6,6 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { fullName, whatsapp, deliveryOption, items } = body;
 
-    // Validate required fields
     if (!fullName || !whatsapp || !items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
         { error: 'Missing required fields: fullName, whatsapp, and items are required' },
@@ -14,7 +13,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate delivery option
     if (!['free_pickup', 'home_delivery'].includes(deliveryOption)) {
       return NextResponse.json(
         { error: 'Invalid delivery option. Must be "free_pickup" or "home_delivery"' },
@@ -22,12 +20,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Calculate delivery fee
     const deliveryFee = deliveryOption === 'home_delivery' ? 20.00 : 0.00;
 
-    // Calculate total amount
     let totalAmount = 0;
-    const orderItems = [];
+    const orderItems: { productId: number; quantity: number; price: any }[] = [];
 
     for (const item of items) {
       const product = await prisma.product.findUnique({
@@ -76,7 +72,6 @@ export async function POST(request: NextRequest) {
 
     totalAmount += deliveryFee;
 
-    // Create order with items
     const order = await prisma.order.create({
       data: {
         customerName: fullName,
@@ -85,33 +80,29 @@ export async function POST(request: NextRequest) {
         deliveryFee,
         totalPrice: totalAmount,
         items: {
-          create: orderItems
+          create: orderItems.map((oi) => ({
+            productId: oi.productId,
+            quantity: oi.quantity,
+            unitPrice: oi.price,
+            lineTotal: Number(oi.price) * Number(oi.quantity)
+          }))
         }
       },
       include: {
         items: {
           include: {
             product: {
-              select: {
-                id: true,
-                name: true,
-                slug: true
-              }
+              select: { id: true, name: true, slug: true }
             }
           }
         }
       }
     });
 
-    // Update stock quantities
     for (const item of orderItems) {
       await prisma.product.update({
         where: { id: item.productId },
-        data: {
-          stockQuantity: {
-            decrement: item.quantity
-          }
-        }
+        data: { stockQuantity: { decrement: item.quantity } }
       });
     }
 
@@ -127,7 +118,6 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Checkout error:', error);
     return NextResponse.json(
       { error: 'Internal server error during checkout' },
       { status: 500 }

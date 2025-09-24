@@ -1,9 +1,9 @@
-// Prisma schema for PostgreSQL
-// Set DATABASE_URL in your VPS environment before running migrations
-// e.g. postgresql://user:password@localhost:5432/studo
+// Prisma schema for MySQL
+// Set DATABASE_URL in your environment, e.g.
+// mysql://USER:PASSWORD@HOST:3306/DBNAME
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -56,18 +56,21 @@ model Product {
   updatedAt        DateTime         @updatedAt
 }
 
+// Posters in admin → represented by DiscountBanner
 model DiscountBanner {
-  id        Int      @id @default(autoincrement())
-  imageUrl  String
-  alt       String?
-  title     String?
-  subtitle  String?
-  href      String?
-  isActive  Boolean  @default(true)
-  sortOrder Int      @default(0)
-  product   Product? @relation(fields: [productId], references: [id])
-  productId Int?
-  createdAt DateTime @default(now())
+  id               Int      @id @default(autoincrement())
+  imageUrl         String
+  alt              String?
+  title            String?
+  subtitle         String?
+  href             String?
+  isActive         Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  price            Decimal? @db.Decimal(10, 2)
+  discountPercent  Int?
+  product          Product? @relation(fields: [productId], references: [id])
+  productId        Int?
+  createdAt        DateTime @default(now())
 }
 
 enum DeliveryOption {
@@ -98,3 +101,5 @@ model OrderItem {
   unitPrice Decimal @db.Decimal(10, 2)
   lineTotal Decimal @db.Decimal(10, 2)
 }
+
+

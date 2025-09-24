@@ -3,7 +3,6 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 
-// Force dynamic rendering so middleware runs
 export const dynamic = 'force-dynamic'
 
 export default async function AdminHome() {
@@ -52,13 +51,11 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 rounded-lg">
         <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
         <p className="text-blue-100">Manage your e-commerce store with professional tools</p>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
         {stats.map((stat, index) => (
           <div key={index} className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
@@ -80,7 +77,6 @@ export default async function AdminHome() {
         ))}
       </div>
 
-      {/* Quick Actions */}
       <div className="bg-white p-6 rounded-lg shadow">
         <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -104,9 +100,7 @@ export default async function AdminHome() {
         </div>
       </div>
 
-      {/* Recent Products and Alerts */}
       <div className="grid md:grid-cols-2 gap-8">
-        {/* Recent Products */}
         <div className="bg-white p-6 rounded-lg shadow">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">Recent Products</h2>
@@ -157,7 +151,6 @@ export default async function AdminHome() {
           </div>
         </div>
 
-        {/* Alerts and Notifications */}
         <div className="bg-white p-6 rounded-lg shadow">
           <h2 className="text-xl font-semibold mb-4">Store Alerts</h2>
           <div className="space-y-3">
@@ -236,7 +229,6 @@ export default async function AdminHome() {
         </div>
       </div>
 
-      {/* System Info */}
       <div className="bg-gray-50 p-4 rounded-lg text-sm text-gray-600">
         <div className="grid md:grid-cols-3 gap-4">
           <div>

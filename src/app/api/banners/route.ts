@@ -19,12 +19,11 @@ export async function POST(req: NextRequest) {
     const { imageUrl, alt, title, subtitle, href, price, discountPercent, sortOrder = 0, isActive = true, productId } = body ?? {};
     if (!imageUrl) return NextResponse.json({ error: "imageUrl is required" }, { status: 400 });
     const created = await prisma.discountBanner.create({
-      data: { imageUrl, alt, title, subtitle, href, sortOrder, isActive, productId },
+      data: { imageUrl, alt, title, subtitle, href, price, discountPercent, sortOrder, isActive, productId },
     });
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: "Failed to create banner" }, { status: 500 });
   }
 }
-
 

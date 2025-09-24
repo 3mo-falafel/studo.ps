@@ -5,7 +5,7 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const categorySlug = searchParams.get("category");
-    const where = categorySlug ? { category: { slug: categorySlug } } : {};
+    const where = categorySlug ? { category: { slug: categorySlug } } : {} as any;
     const products = await prisma.product.findMany({
       where,
       include: { images: true, category: true },
@@ -78,5 +78,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to create product" }, { status: 500 });
   }
 }
-
 
